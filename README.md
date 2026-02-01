@@ -1,50 +1,104 @@
-# Welcome to your Expo app 👋
+# EGWhite Books App - 电子书阅读器
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+一个基于 Expo 的极简电子书阅读应用。
 
-## Get started
+## 项目结构
 
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```
+EGWhiteBooksApp/
+├── app/                    # 页面路由
+│   ├── (tabs)/            # 底部标签页
+│   │   ├── _layout.tsx    # 标签布局
+│   │   ├── index.tsx      # 书架首页
+│   │   └── explore.tsx    # 发现页
+│   ├── reader/
+│   │   └── [bookId].tsx   # 阅读器页面
+│   └── _layout.tsx        # 根布局
+├── assets/
+│   └── content/           # 电子书内容
+│       ├── books/         # 按书籍分组的章节文件
+│       └── index.json     # 书籍索引
+├── components/
+│   ├── TTSButton.tsx      # TTS 控制按钮
+│   ├── TTSSettingsPanel.tsx # TTS 设置面板
+│   └── TTSHighlightText.tsx # TTS 高亮文本组件
+├── hooks/
+│   └── use-tts.ts         # TTS React Hook
+├── libs/
+│   ├── content.ts         # 内容加载库
+│   ├── storage.ts         # 本地存储工具
+│   └── tts/               # TTS 模块
+│       ├── index.ts       # 统一导出
+│       ├── types.ts       # 类型定义
+│       ├── SystemTTS.ts   # 系统 TTS 实现
+│       └── TTSManager.ts  # TTS 管理器
+└── constants/
+    └── theme.ts           # 主题配置
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+## 功能特性
 
-## Learn more
+### 书架页面
+- 网格/列表视图切换
+- 显示所有书籍
+- 阅读进度跟踪
+- 最后阅读时间显示
 
-To learn more about developing your project with Expo, look at the following resources:
+### 阅读器页面
+- 左侧抽屉目录导航
+- 排版设置弹框
+  - 字体选择（宋体、黑体、楷体）
+  - 字号调节
+  - 配色主题（5种预设）
+  - 行高调节
+- 夜间模式切换
+- 章节上下翻页
+- 阅读进度自动保存
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+### TTS 语音朗读 (新功能)
+- **系统 TTS 支持**：使用设备系统自带的语音合成功能
+- **智能入口隐藏**：设备不支持 TTS 时自动隐藏入口
+- **可配置设置**：
+  - 语速调节 (0.5x - 2x)
+  - 音调调节
+  - 语言选择 (中文/英文)
+  - 语音选择
+  - 文字高亮开关
+- **文字高亮**：朗读时高亮显示当前阅读的句子
+- **播放控制**：支持播放、暂停、停止
+- **可扩展设计**：模块化架构，便于后期接入 API 形式的 TTS
 
-## Join the community
+## 运行项目
 
-Join our community of developers creating universal apps.
+```bash
+# 安装依赖
+pnpm install
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+# 启动开发服务器
+pnpm expo start
+
+# 在 iOS 模拟器运行
+pnpm ios
+
+# 在 Android 模拟器运行
+pnpm android
+```
+
+## 权限问题解决
+
+如果遇到 `EPERM: operation not permitted` 错误，可能需要：
+
+1. 检查 macOS 的 "系统偏好设置" > "隐私与安全" > "完全磁盘访问权限"，确保终端应用有权限
+2. 或者在 Finder 中右键点击项目文件夹，选择 "显示简介"，确保当前用户有读写权限
+3. 尝试运行：
+   ```bash
+   sudo chown -R $(whoami) .
+   ```
+
+## 技术栈
+
+- **框架**: Expo + React Native
+- **路由**: Expo Router
+- **状态**: React Hooks
+- **存储**: AsyncStorage
+- **图标**: @expo/vector-icons (Ionicons)
