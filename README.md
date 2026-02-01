@@ -19,14 +19,17 @@ EGWhiteBooksApp/
 │       ├── books/         # 按书籍分组的章节文件
 │       └── index.json     # 书籍索引
 ├── components/
+│   ├── AISummary.tsx      # AI 智能摘要组件
 │   ├── TTSButton.tsx      # TTS 控制按钮
 │   ├── TTSSettingsPanel.tsx # TTS 设置面板
 │   └── TTSHighlightText.tsx # TTS 高亮文本组件
 ├── hooks/
-│   └── use-tts.ts         # TTS React Hook
+│   ├── use-tts.ts         # TTS React Hook
+│   └── useReaderLogic.ts  # 阅读器核心业务逻辑
 ├── libs/
+│   ├── ai.ts              # AI 服务接口 (DeepSeek)
 │   ├── content.ts         # 内容加载库
-│   ├── storage.ts         # 本地存储工具
+│   ├── storage.ts         # 本地存储工具 (含 AI 缓存)
 │   └── tts/               # TTS 模块
 │       ├── index.ts       # 统一导出
 │       ├── types.ts       # 类型定义
@@ -55,18 +58,27 @@ EGWhiteBooksApp/
 - 章节上下翻页
 - 阅读进度自动保存
 
-### TTS 语音朗读 (新功能)
-- **系统 TTS 支持**：使用设备系统自带的语音合成功能
-- **智能入口隐藏**：设备不支持 TTS 时自动隐藏入口
+### AI 智能摘要 (新功能)
+- **DeepSeek 驱动**：集成最新的 DeepSeek 模型，提供高质量的内容概括。
+- **智能缓存机制**：
+  - 每个章节的摘要都会被缓存，避免重复请求，节省流量/Token。
+  - 切换章节时自动检查缓存，仅在必要时请求 AI。
+- **流式输出**：支持模拟打字机效果的流式显示，交互体验更自然。
+- **Markdown 渲染**：利用 `react-native-markdown-display` 提供结构化的摘要展示。
+- **可配置化**：可在设置面板自定义 API Key 和 Prompt。
+
+### TTS 语音朗读
+- **系统 TTS 支持**：使用设备系统自带的语音合成功能。
+- **智能入口隐藏**：设备不支持 TTS 时自动隐藏入口。
 - **可配置设置**：
   - 语速调节 (0.5x - 2x)
   - 音调调节
   - 语言选择 (中文/英文)
   - 语音选择
   - 文字高亮开关
-- **文字高亮**：朗读时高亮显示当前阅读的句子
-- **播放控制**：支持播放、暂停、停止
-- **可扩展设计**：模块化架构，便于后期接入 API 形式的 TTS
+- **文字高亮**：朗读时高亮显示当前阅读的句子。
+- **播放控制**：支持播放、暂停、停止操作。
+- **可扩展设计**：模块化架构，便于后期接入第三方 TTS API。
 
 ## 运行项目
 
