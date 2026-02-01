@@ -3,10 +3,9 @@ import {
   formatLastRead,
   getAllReadingProgress,
   getViewMode,
-  ReadingProgress,
   saveViewMode,
-  ViewMode,
 } from '@/libs/storage';
+import { ReadingProgress, ViewMode } from '@/types/reader';
 import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import React, { useCallback, useState } from 'react';
@@ -143,15 +142,16 @@ export default function BookshelfScreen() {
           
           {/* Progress */}
           <View style={styles.listProgressContainer}>
-            {lastRead && (
-              <Text style={styles.listLastRead}>阅读于 {lastRead}</Text>
-            )}
             <View style={styles.listProgressWrapper}>
               <Text style={styles.listProgressText}>{progressPercent}% 已读</Text>
               <View style={styles.listProgressBar}>
                 <View style={[styles.progressFill, { width: `${progressPercent}%` }]} />
               </View>
             </View>
+
+            {lastRead && (
+              <Text style={styles.listLastRead}>阅读于 {lastRead}</Text>
+            )}
           </View>
         </View>
         
@@ -392,11 +392,13 @@ const styles = StyleSheet.create({
   listLastRead: {
     fontSize: 11,
     color: '#9ca3af',
+    marginLeft: 24,
+    marginRight: 24,
   },
   listProgressWrapper: {
     flex: 1,
     maxWidth: 120,
-    marginLeft: 12,
+    minWidth: 0,
   },
   listProgressText: {
     fontSize: 10,

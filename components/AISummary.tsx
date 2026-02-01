@@ -1,5 +1,6 @@
 import { generateSummary, isApiKeyAvailable } from "@/libs/ai";
-import { AISettings, getSummaryCache, saveSummaryCache } from "@/libs/storage";
+import { getSummaryCache, saveSummaryCache } from "@/libs/storage";
+import { AISettings } from "@/types/reader";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import {

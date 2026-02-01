@@ -4,7 +4,8 @@
  * - 支持流式输出（通过打字机效果模拟）
  */
 
-import { AISettings, DEFAULT_AI_SETTINGS } from "@/libs/storage";
+import { DEFAULT_AI_SETTINGS } from "@/constants/settings";
+import { AISettings } from "@/types/reader";
 import { createDeepSeek } from "@ai-sdk/deepseek";
 import { generateText, type LanguageModel } from "ai";
 

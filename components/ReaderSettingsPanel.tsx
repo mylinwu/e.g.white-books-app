@@ -1,8 +1,5 @@
-import {
-    AISettings,
-    ReaderSettings
-} from "@/libs/storage";
 import { TTSSettings } from "@/libs/tts";
+import { AISettings, ReaderSettings } from "@/types/reader";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
