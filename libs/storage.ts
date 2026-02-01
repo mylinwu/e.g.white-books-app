@@ -4,6 +4,8 @@ const STORAGE_KEYS = {
   READING_PROGRESS: 'reading_progress',
   READER_SETTINGS: 'reader_settings',
   VIEW_MODE: 'view_mode',
+  AI_SETTINGS: 'ai_settings',
+  AI_SUMMARY_CACHE: 'ai_summary_cache',
 };
 
 export interface ReadingProgress {
@@ -13,6 +15,12 @@ export interface ReadingProgress {
   scrollPosition: number;
   lastReadAt: string;
   progress: number; // 0-100
+}
+
+export interface AISettings {
+  apiKey: string;
+  prompt: string;
+  streaming: boolean;
 }
 
 export interface ReaderSettings {
@@ -26,6 +34,13 @@ export interface ReaderSettings {
 }
 
 export type ViewMode = 'grid' | 'list';
+
+// 默认 AI 设置
+export const DEFAULT_AI_SETTINGS: AISettings = {
+  apiKey: "sk-b6416b3feb30463890bd9c1b2a979d9f",
+  prompt: '请使用通俗且简洁的方式总结内容',
+  streaming: true,
+};
 
 // 默认阅读设置
 export const DEFAULT_READER_SETTINGS: ReaderSettings = {
@@ -142,4 +157,101 @@ export function formatLastRead(dateString: string): string {
   if (diffDays < 7) return `${diffDays}天前`;
   if (diffDays < 30) return `${Math.floor(diffDays / 7)}周前`;
   return `${Math.floor(diffDays / 30)}个月前`;
+}
+
+/**
+ * 保存 AI 设置
+ */
+export async function saveAISettings(settings: AISettings): Promise<void> {
+  try {
+    await AsyncStorage.setItem(STORAGE_KEYS.AI_SETTINGS, JSON.stringify(settings));
+  } catch (error) {
+    console.error('Error saving AI settings:', error);
+  }
+}
+
+/**
+ * 获取 AI 设置
+ */
+export async function getAISettings(): Promise<AISettings> {
+  try {
+    const data = await AsyncStorage.getItem(STORAGE_KEYS.AI_SETTINGS);
+    return data ? { ...DEFAULT_AI_SETTINGS, ...JSON.parse(data) } : DEFAULT_AI_SETTINGS;
+  } catch (error) {
+    console.error('Error getting AI settings:', error);
+    return DEFAULT_AI_SETTINGS;
+  }
+}
+
+/**
+ * AI 摘要缓存接口
+ */
+export interface SummaryCache {
+  [chapterId: string]: {
+    summary: string;
+    createdAt: string;
+  };
+}
+
+/**
+ * 保存章节摘要到缓存
+ */
+export async function saveSummaryCache(chapterId: string, summary: string): Promise<void> {
+  try {
+    const existingData = await AsyncStorage.getItem(STORAGE_KEYS.AI_SUMMARY_CACHE);
+    const cache: SummaryCache = existingData ? JSON.parse(existingData) : {};
+    
+    cache[chapterId] = {
+      summary,
+      createdAt: new Date().toISOString(),
+    };
+    
+    await AsyncStorage.setItem(STORAGE_KEYS.AI_SUMMARY_CACHE, JSON.stringify(cache));
+  } catch (error) {
+    console.error('Error saving summary cache:', error);
+  }
+}
+
+/**
+ * 获取章节摘要缓存
+ */
+export async function getSummaryCache(chapterId: string): Promise<string | null> {
+  try {
+    const data = await AsyncStorage.getItem(STORAGE_KEYS.AI_SUMMARY_CACHE);
+    if (!data) return null;
+    
+    const cache: SummaryCache = JSON.parse(data);
+    return cache[chapterId]?.summary || null;
+  } catch (error) {
+    console.error('Error getting summary cache:', error);
+    return null;
+  }
+}
+
+/**
+ * 清除指定章节的摘要缓存
+ */
+export async function clearSummaryCache(chapterId: string): Promise<void> {
+  try {
+    const data = await AsyncStorage.getItem(STORAGE_KEYS.AI_SUMMARY_CACHE);
+    if (!data) return;
+    
+    const cache: SummaryCache = JSON.parse(data);
+    delete cache[chapterId];
+    
+    await AsyncStorage.setItem(STORAGE_KEYS.AI_SUMMARY_CACHE, JSON.stringify(cache));
+  } catch (error) {
+    console.error('Error clearing summary cache:', error);
+  }
+}
+
+/**
+ * 清除所有摘要缓存
+ */
+export async function clearAllSummaryCache(): Promise<void> {
+  try {
+    await AsyncStorage.removeItem(STORAGE_KEYS.AI_SUMMARY_CACHE);
+  } catch (error) {
+    console.error('Error clearing all summary cache:', error);
+  }
 }
