@@ -2,7 +2,7 @@ import { AISettings, ReaderSettings } from "@/types/reader";
 
 // 默认 AI 设置
 export const DEFAULT_AI_SETTINGS: AISettings = {
-  apiKey: "sk-b6416b3feb30463890bd9c1b2a979d9f", // 建议：后续应通过环境变量或用户手动输入
+  apiKey: "",
   prompt: '请使用通俗且简洁的方式总结内容',
   streaming: true,
 };
