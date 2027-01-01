@@ -27,7 +27,7 @@ EGWhiteBooksApp/
 │   ├── use-tts.ts         # TTS React Hook
 │   └── useReaderLogic.ts  # 阅读器核心业务逻辑
 ├── libs/
-│   ├── ai.ts              # AI 服务接口 (DeepSeek)
+│   ├── ai.ts              # AI 服务接口
 │   ├── content.ts         # 内容加载库
 │   ├── storage.ts         # 本地存储工具 (含 AI 缓存)
 │   └── tts/               # TTS 模块
@@ -59,8 +59,12 @@ EGWhiteBooksApp/
 - 阅读进度自动保存
 
 ### AI 智能摘要 (新功能)
-- **DeepSeek 驱动**：集成最新的 DeepSeek 模型，提供高质量的内容概括。
+- 在阅读器的「AI 设置」中选择服务商，分别保存 API Key 和模型 ID。
+  - **DeepSeek** 默认使用 `deepseek-chat`，沿用旧版密钥。已配置的 `EXPO_PUBLIC_DEEPSEEK_API_KEY` 仅在此模式下优先使用。
+  - **OpenRouter** 使用 `https://openrouter.ai/api/v1`，模型 ID 包含厂商前缀，例如 `openai/gpt-4o-mini`。
+  - **OpenAI 兼容** 支持 Chat Completions。填写服务商的 Base URL（默认 `https://api.openai.com/v1`），应用会补全 `/chat/completions`。 支持带版本查询参数的 HTTPS 地址。修改地址会清空兼容服务密钥。免认证服务可留空密钥，Android 正式版请使用 HTTPS。其他允许 HTTP 的环境仅可使用无密钥且无查询参数的 HTTP 地址。
 - **智能缓存机制**：
+  - 切换服务或模型后，点击「重新生成」即可更新已有摘要。
   - 每个章节的摘要都会被缓存，避免重复请求，节省流量/Token。
   - 切换章节时自动检查缓存，仅在必要时请求 AI。
 - **流式输出**：支持模拟打字机效果的流式显示，交互体验更自然。

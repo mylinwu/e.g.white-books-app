@@ -7,8 +7,17 @@ export interface ReadingProgress {
   progress: number; // 0-100
 }
 
-export interface AISettings {
+export type AIProvider = "deepseek" | "openrouter" | "compatible";
+
+export interface AIProfile {
   apiKey: string;
+  model: string;
+}
+
+export interface AISettings {
+  provider: AIProvider;
+  profiles: Record<AIProvider, AIProfile>;
+  compatibleBaseUrl: string;
   prompt: string;
   streaming: boolean;
 }

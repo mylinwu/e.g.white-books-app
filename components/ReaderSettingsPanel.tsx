@@ -1,5 +1,6 @@
+import { AI_PROVIDER_LABELS, DEFAULT_AI_SETTINGS } from "@/constants/settings";
 import { TTSSettings } from "@/libs/tts";
-import { AISettings, ReaderSettings } from "@/types/reader";
+import { AIProfile, AIProvider, AISettings, ReaderSettings } from "@/types/reader";
 import { Ionicons } from "@expo/vector-icons";
 import React, { useState } from "react";
 import {
@@ -53,6 +54,18 @@ export function ReaderSettingsPanel({
   settingsAnim,
 }: ReaderSettingsPanelProps) {
   const [showApiKey, setShowApiKey] = useState(false);
+
+  const { provider, profiles } = aiSettings;
+  const profile = profiles[provider];
+  const updateProfile = (changes: Partial<AIProfile>) => {
+    onUpdateAISettings({
+      profiles: { ...profiles, [provider]: { ...profile, ...changes } },
+    });
+  };
+  const inputStyle = {
+    color: settings.textColor,
+    borderColor: isDark ? "rgba(255,255,255,0.2)" : "#e5e7eb",
+  };
 
   // 切换夜间模式
   const toggleNightMode = () => {
@@ -246,22 +259,74 @@ export function ReaderSettingsPanel({
               AI 设置
             </Text>
 
+            <View style={styles.inputSection}>
+              <Text style={styles.settingLabel}>服务商</Text>
+              <View style={styles.optionRow}>
+                {(Object.keys(AI_PROVIDER_LABELS) as AIProvider[]).map((id) => (
+                  <TouchableOpacity
+                    key={id}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: provider === id }}
+                    style={[styles.optionBtn, styles.providerBtn, provider === id && styles.optionBtnActive]}
+                    onPress={() => {
+                      setShowApiKey(false);
+                      onUpdateAISettings({ provider: id });
+                    }}
+                  >
+                    <Text style={[styles.optionBtnText, provider === id && styles.optionBtnTextActive]}>
+                      {AI_PROVIDER_LABELS[id]}
+                    </Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </View>
+
+            {provider === "compatible" && (
+              <View style={styles.inputSection}>
+                <Text style={styles.settingLabel}>API 地址 (Base URL)</Text>
+                <TextInput
+                  style={[styles.textInput, inputStyle]}
+                  value={aiSettings.compatibleBaseUrl}
+                  onChangeText={(compatibleBaseUrl) => onUpdateAISettings({
+                    compatibleBaseUrl,
+                    profiles: {
+                      ...profiles,
+                      compatible: { ...profiles.compatible, apiKey: "" },
+                    },
+                  })}
+                  placeholder={DEFAULT_AI_SETTINGS.compatibleBaseUrl}
+                  placeholderTextColor="#9ca3af"
+                  keyboardType="url"
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                />
+                <Text style={styles.inputHint}>填写至版本路径（如 /v1）。修改地址会清空此服务的密钥。</Text>
+              </View>
+            )}
+
+            <View style={styles.inputSection}>
+              <Text style={styles.settingLabel}>模型 ID</Text>
+              <TextInput
+                style={[styles.textInput, inputStyle]}
+                value={profile.model}
+                onChangeText={(model) => updateProfile({ model })}
+                placeholder={DEFAULT_AI_SETTINGS.profiles[provider].model}
+                placeholderTextColor="#9ca3af"
+                autoCapitalize="none"
+                autoCorrect={false}
+              />
+            </View>
+
             {/* API Key */}
             <View style={styles.inputSection}>
-              <Text style={styles.settingLabel}>DeepSeek API Key</Text>
+              <Text style={styles.settingLabel}>{AI_PROVIDER_LABELS[provider]} API Key</Text>
               <View style={styles.apiKeyRow}>
                 <TextInput
-                  style={[
-                    styles.textInput,
-                    styles.apiKeyInput,
-                    {
-                      color: settings.textColor,
-                      borderColor: isDark ? "rgba(255,255,255,0.2)" : "#e5e7eb",
-                    },
-                  ]}
-                  value={aiSettings.apiKey}
-                  onChangeText={(text) => onUpdateAISettings({ apiKey: text })}
-                  placeholder="输入 API Key（可选）"
+                  key={provider}
+                  style={[styles.textInput, styles.apiKeyInput, inputStyle]}
+                  value={profile.apiKey}
+                  onChangeText={(apiKey) => updateProfile({ apiKey })}
+                  placeholder={provider === "compatible" ? "免认证服务可留空" : "输入 API Key"}
                   placeholderTextColor="#9ca3af"
                   secureTextEntry={!showApiKey}
                   autoCapitalize="none"
@@ -278,9 +343,9 @@ export function ReaderSettingsPanel({
                   />
                 </TouchableOpacity>
               </View>
-              <Text style={styles.inputHint}>
-                如果已配置环境变量，可留空使用内置 Key
-              </Text>
+              {provider === "deepseek" && (
+                <Text style={styles.inputHint}>如已配置内置 DeepSeek Key，将优先使用。</Text>
+              )}
             </View>
 
             {/* Prompt */}
@@ -394,6 +459,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#e5e7eb",
     alignItems: "center",
+  },
+  providerBtn: {
+    paddingHorizontal: 2,
   },
   optionBtnActive: {
     backgroundColor: "#111827",

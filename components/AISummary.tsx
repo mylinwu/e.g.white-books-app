@@ -1,4 +1,4 @@
-import { generateSummary, isApiKeyAvailable } from "@/libs/ai";
+import { generateSummary } from "@/libs/ai";
 import { getSummaryCache, saveSummaryCache } from "@/libs/storage";
 import { AISettings } from "@/types/reader";
 import { Ionicons } from "@expo/vector-icons";
@@ -114,13 +114,6 @@ export function AISummary({
   const generateSummaryContent = useCallback(async (forceRegenerate = false) => {
     if (!content || content.trim().length === 0) {
       setErrorMessage("没有可用的内容进行摘要");
-      setStatus("error");
-      return;
-    }
-
-    // 检查 API Key
-    if (!isApiKeyAvailable(aiSettings.apiKey)) {
-      setErrorMessage("请先在设置中配置 DeepSeek API Key");
       setStatus("error");
       return;
     }
