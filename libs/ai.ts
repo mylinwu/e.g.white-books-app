@@ -14,6 +14,9 @@ function compatibleEndpoint(input: string, apiKey: string) {
   if (url.username || url.password || url.hash || !url.hostname) {
     throw new Error("请检查 API 地址，移除用户名、密码和片段标识");
   }
+  if (url.protocol === "http:" && process.env.EXPO_OS === "android" && !__DEV__) {
+    throw new Error("Android 正式版仅支持 HTTPS，请在 AI 设置中修改 API 地址");
+  }
   if (url.protocol !== "https:" && !(url.protocol === "http:" && !apiKey && !url.search)) {
     throw new Error("请使用 HTTPS 地址，带密钥或查询参数的请求需要加密传输");
   }
