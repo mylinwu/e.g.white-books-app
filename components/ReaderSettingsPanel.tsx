@@ -326,7 +326,7 @@ export function ReaderSettingsPanel({
                   style={[styles.textInput, styles.apiKeyInput, inputStyle]}
                   value={profile.apiKey}
                   onChangeText={(apiKey) => updateProfile({ apiKey })}
-                  placeholder="输入 API Key"
+                  placeholder={provider === "compatible" ? "免认证服务可留空" : "输入 API Key"}
                   placeholderTextColor="#9ca3af"
                   secureTextEntry={!showApiKey}
                   autoCapitalize="none"
