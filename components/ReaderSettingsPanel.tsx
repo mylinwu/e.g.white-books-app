@@ -287,14 +287,20 @@ export function ReaderSettingsPanel({
                 <TextInput
                   style={[styles.textInput, inputStyle]}
                   value={aiSettings.compatibleBaseUrl}
-                  onChangeText={(compatibleBaseUrl) => onUpdateAISettings({ compatibleBaseUrl })}
+                  onChangeText={(compatibleBaseUrl) => onUpdateAISettings({
+                    compatibleBaseUrl,
+                    profiles: {
+                      ...profiles,
+                      compatible: { ...profiles.compatible, apiKey: "" },
+                    },
+                  })}
                   placeholder={DEFAULT_AI_SETTINGS.compatibleBaseUrl}
                   placeholderTextColor="#9ca3af"
                   keyboardType="url"
                   autoCapitalize="none"
                   autoCorrect={false}
                 />
-                <Text style={styles.inputHint}>按服务商要求填写版本路径，例如 /v1，应用会自动补全 /chat/completions。</Text>
+                <Text style={styles.inputHint}>填写至版本路径（如 /v1）。修改地址会清空此服务的密钥。</Text>
               </View>
             )}
 
