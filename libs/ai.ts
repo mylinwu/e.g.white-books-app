@@ -4,11 +4,11 @@ import { createDeepSeek } from "@ai-sdk/deepseek";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText, type LanguageModel } from "ai";
 
-function compatibleBaseUrl(input: string): string {
+function compatibleBaseUrl(input: string, apiKey: string): string {
   const base = input.trim().replace(/\/+$/, "").replace(/\/chat\/completions$/, "");
   try {
     const url = new URL(base);
-    if (url.protocol === "https:" && url.hostname &&
+    if ((url.protocol === "https:" || (!apiKey && url.protocol === "http:")) && url.hostname &&
         !url.username && !url.password && !/[?#]/.test(base)) {
       return base;
     }
@@ -27,7 +27,7 @@ function createModel(settings: AISettings): LanguageModel {
 
   const builtInKey = provider === "deepseek" && process.env.EXPO_PUBLIC_DEEPSEEK_API_KEY?.trim();
   const apiKey = builtInKey || profile.apiKey.trim();
-  if (!apiKey) throw new Error(`请在 AI 设置中填写 ${label} API Key`);
+  if (!apiKey && provider !== "compatible") throw new Error(`请在 AI 设置中填写 ${label} API Key`);
 
   if (provider === "deepseek") {
     return createDeepSeek({ apiKey })(model);
@@ -35,7 +35,7 @@ function createModel(settings: AISettings): LanguageModel {
 
   const baseURL = provider === "openrouter"
     ? "https://openrouter.ai/api/v1"
-    : compatibleBaseUrl(settings.compatibleBaseUrl);
+    : compatibleBaseUrl(settings.compatibleBaseUrl, apiKey);
   return createOpenAICompatible({ name: provider, baseURL, apiKey }).chatModel(model);
 }
 
