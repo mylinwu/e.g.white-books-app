@@ -4,18 +4,24 @@ import { createDeepSeek } from "@ai-sdk/deepseek";
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText, type LanguageModel } from "ai";
 
-function compatibleBaseUrl(input: string, apiKey: string): string {
-  const base = input.trim().replace(/\/+$/, "").replace(/\/chat\/completions$/, "");
+function compatibleEndpoint(input: string, apiKey: string) {
+  let url: URL;
   try {
-    const url = new URL(base);
-    if ((url.protocol === "https:" || (!apiKey && url.protocol === "http:")) && url.hostname &&
-        !url.username && !url.password && !/[?#]/.test(base)) {
-      return base;
-    }
+    url = new URL(input.trim());
   } catch {
-    // 统一显示配置提示。
+    throw new Error("请在 AI 设置中填写有效的 API 地址，例如 https://api.openai.com/v1");
   }
-  throw new Error("请在 AI 设置中填写有效的 HTTPS API 地址，例如 https://api.openai.com/v1");
+  if (url.username || url.password || url.hash || !url.hostname) {
+    throw new Error("请检查 API 地址，移除用户名、密码和片段标识");
+  }
+  if (url.protocol !== "https:" && !(url.protocol === "http:" && !apiKey && !url.search)) {
+    throw new Error("请使用 HTTPS 地址，带密钥或查询参数的请求需要加密传输");
+  }
+  const path = url.pathname.replace(/\/+$/, "").replace(/\/chat\/completions$/, "");
+  return {
+    baseURL: url.origin + path,
+    queryParams: Object.fromEntries(url.searchParams),
+  };
 }
 
 function createModel(settings: AISettings): LanguageModel {
@@ -33,10 +39,10 @@ function createModel(settings: AISettings): LanguageModel {
     return createDeepSeek({ apiKey })(model);
   }
 
-  const baseURL = provider === "openrouter"
-    ? "https://openrouter.ai/api/v1"
-    : compatibleBaseUrl(settings.compatibleBaseUrl, apiKey);
-  return createOpenAICompatible({ name: provider, baseURL, apiKey }).chatModel(model);
+  const endpoint = provider === "openrouter"
+    ? { baseURL: "https://openrouter.ai/api/v1" }
+    : compatibleEndpoint(settings.compatibleBaseUrl, apiKey);
+  return createOpenAICompatible({ name: provider, ...endpoint, apiKey }).chatModel(model);
 }
 
 // ============================================
