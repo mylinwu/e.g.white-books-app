@@ -8,14 +8,14 @@ function compatibleBaseUrl(input: string): string {
   const base = input.trim().replace(/\/+$/, "").replace(/\/chat\/completions$/, "");
   try {
     const url = new URL(base);
-    if (["https:", "http:"].includes(url.protocol) && url.hostname &&
+    if (url.protocol === "https:" && url.hostname &&
         !url.username && !url.password && !/[?#]/.test(base)) {
       return base;
     }
   } catch {
     // 统一显示配置提示。
   }
-  throw new Error("请在 AI 设置中填写有效的 API 地址，例如 https://api.openai.com/v1");
+  throw new Error("请在 AI 设置中填写有效的 HTTPS API 地址，例如 https://api.openai.com/v1");
 }
 
 function createModel(settings: AISettings): LanguageModel {
