@@ -135,7 +135,19 @@ export async function saveAISettings(settings: AISettings): Promise<void> {
 export async function getAISettings(): Promise<AISettings> {
   try {
     const data = await AsyncStorage.getItem(STORAGE_KEYS.AI_SETTINGS);
-    return data ? { ...DEFAULT_AI_SETTINGS, ...JSON.parse(data) } : DEFAULT_AI_SETTINGS;
+    if (!data) return DEFAULT_AI_SETTINGS;
+    // 旧版的顶层 apiKey 仅属于 DeepSeek。
+    const { apiKey, profiles, ...settings } = JSON.parse(data);
+    const defaults = DEFAULT_AI_SETTINGS.profiles;
+    return {
+      ...DEFAULT_AI_SETTINGS,
+      ...settings,
+      profiles: {
+        deepseek: { ...defaults.deepseek, apiKey: apiKey ?? "", ...profiles?.deepseek },
+        openrouter: { ...defaults.openrouter, ...profiles?.openrouter },
+        compatible: { ...defaults.compatible, ...profiles?.compatible },
+      },
+    };
   } catch (error) {
     console.error('Error getting AI settings:', error);
     return DEFAULT_AI_SETTINGS;
@@ -204,4 +216,3 @@ export async function clearAllSummaryCache(): Promise<void> {
     console.error('Error clearing all summary cache:', error);
   }
 }
-

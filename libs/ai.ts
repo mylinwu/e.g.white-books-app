@@ -1,41 +1,42 @@
-/**
- * AI 服务层
- * - 使用 @ai-sdk/deepseek 和 AI SDK 处理 AI 请求
- * - 支持流式输出（通过打字机效果模拟）
- */
-
-import { DEFAULT_AI_SETTINGS } from "@/constants/settings";
+import { AI_PROVIDER_LABELS, DEFAULT_AI_SETTINGS } from "@/constants/settings";
 import { AISettings } from "@/types/reader";
 import { createDeepSeek } from "@ai-sdk/deepseek";
+import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
 import { generateText, type LanguageModel } from "ai";
 
-// ============================================
-// 常量定义
-// ============================================
-
-/** 默认模型 */
-const DEFAULT_MODEL = "deepseek-chat";
-
-/** 获取 API Key：优先使用环境变量，其次使用用户设置 */
-function getApiKey(userApiKey?: string): string {
-  // 优先使用环境变量中的内置 API Key
-  const builtInKey = process.env.EXPO_PUBLIC_DEEPSEEK_API_KEY;
-  if (builtInKey) {
-    return builtInKey;
+function compatibleBaseUrl(input: string): string {
+  const base = input.trim().replace(/\/+$/, "").replace(/\/chat\/completions$/, "");
+  try {
+    const url = new URL(base);
+    if (["https:", "http:"].includes(url.protocol) && url.hostname &&
+        !url.username && !url.password && !/[?#]/.test(base)) {
+      return base;
+    }
+  } catch {
+    // 统一显示配置提示。
   }
-  // 其次使用用户设置的 API Key
-  if (userApiKey) {
-    return userApiKey;
-  }
-  throw new Error("未配置 API Key，请在设置中输入 DeepSeek API Key");
+  throw new Error("请在 AI 设置中填写有效的 API 地址，例如 https://api.openai.com/v1");
 }
 
-/** 创建 DeepSeek 模型实例 */
-function createModel(apiKey: string): LanguageModel {
-  const deepseek = createDeepSeek({
-    apiKey,
-  });
-  return deepseek(DEFAULT_MODEL);
+function createModel(settings: AISettings): LanguageModel {
+  const { provider, profiles } = settings;
+  const profile = profiles[provider];
+  const model = profile.model.trim();
+  const label = AI_PROVIDER_LABELS[provider];
+  if (!model) throw new Error(`请在 AI 设置中填写 ${label} 模型 ID`);
+
+  const builtInKey = provider === "deepseek" && process.env.EXPO_PUBLIC_DEEPSEEK_API_KEY?.trim();
+  const apiKey = builtInKey || profile.apiKey.trim();
+  if (!apiKey) throw new Error(`请在 AI 设置中填写 ${label} API Key`);
+
+  if (provider === "deepseek") {
+    return createDeepSeek({ apiKey })(model);
+  }
+
+  const baseURL = provider === "openrouter"
+    ? "https://openrouter.ai/api/v1"
+    : compatibleBaseUrl(settings.compatibleBaseUrl);
+  return createOpenAICompatible({ name: provider, baseURL, apiKey }).chatModel(model);
 }
 
 // ============================================
@@ -55,7 +56,7 @@ export interface StreamCallbacks {
 /**
  * 生成内容摘要
  * @param content - 要生成摘要的内容
- * @param aiSettings - AI 设置（包含 apiKey, prompt, streaming）
+ * @param aiSettings - AI 设置
  * @param callbacks - 流式输出回调（仅在 streaming=true 时使用）
  */
 export async function generateSummary(
@@ -64,22 +65,15 @@ export async function generateSummary(
   callbacks?: StreamCallbacks
 ): Promise<string> {
   try {
-    const apiKey = getApiKey(aiSettings.apiKey);
-    const model = createModel(apiKey);
+    const model = createModel(aiSettings);
 
     const prompt = `${aiSettings.prompt}\n\n${content}`;
-
-    console.log("[generateSummary] 发送请求:", {
-      model: DEFAULT_MODEL,
-      streaming: aiSettings.streaming,
-      contentLength: content.length,
-    });
 
     // 使用 generateText 获取全量文本
     const result = await generateText({
       model,
       prompt,
-      temperature: 0.7,
+      ...(aiSettings.provider === "deepseek" && { temperature: 0.7 }),
     });
 
     const fullText = result.text;
@@ -107,7 +101,6 @@ export async function generateSummary(
     return fullText;
   } catch (error) {
     const message = error instanceof Error ? error.message : "生成摘要失败";
-    console.error("[generateSummary] Error:", message);
 
     if (callbacks?.onError) {
       callbacks.onError(message);
@@ -115,12 +108,4 @@ export async function generateSummary(
 
     throw new Error(`生成摘要失败: ${message}`);
   }
-}
-
-/**
- * 检查 API Key 是否可用
- */
-export function isApiKeyAvailable(userApiKey?: string): boolean {
-  const builtInKey = process.env.EXPO_PUBLIC_DEEPSEEK_API_KEY;
-  return !!(builtInKey || userApiKey);
 }
